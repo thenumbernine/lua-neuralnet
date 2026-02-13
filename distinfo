@@ -29,10 +29,10 @@ files = {
 	"tests/xor.lua",
 }
 deps = {
+	"app3d",
 	"ext",
 	"ffi",
 	"gl",
-	"glapp",
 	"gnuplot",
 	"image",
 	"imgui",

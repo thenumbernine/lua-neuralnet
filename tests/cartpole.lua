@@ -337,7 +337,7 @@ local agent = Agent()
 
 -- [=[ gl display
 local gl = require 'gl'
-local CartPoleGLApp = require 'glapp.view'.apply(require 'glapp')
+local CartPoleGLApp = require 'app3d.view'.apply(require 'gl.app')
 function CartPoleGLApp:initGL()
 	solidSceneObj = require 'gl.sceneobject'{
 		program = {

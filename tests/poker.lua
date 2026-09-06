@@ -13,7 +13,7 @@ end
 local function range(a,b,c)
 	local t = table()
 	if not c then
-		for x=a,b do 
+		for x=a,b do
 			t:insert(x)
 		end
 	else
@@ -59,7 +59,7 @@ function PokerCard:suitStr()
 	return self.suits[self.suit]
 end
 
-function PokerCard.__eq(a,b) 
+function PokerCard.__eq(a,b)
 	return a.suit == b.suit and a.value == b.value
 end
 
@@ -69,8 +69,8 @@ local function pokerScore(...)
 		hand:append(part)		-- don't modify the source parameters
 	end
 	assert(#hand == 5)
-	
-	hand:sort(function(a,b) return a.value > b.value end)	-- highest value first 
+
+	hand:sort(function(a,b) return a.value > b.value end)	-- highest value first
 	local flush = hand[1].suit == hand[2].suit
 	and hand[2].suit == hand[3].suit
 	and hand[3].suit == hand[4].suit
@@ -101,7 +101,7 @@ local function pokerScore(...)
 	local score
 	if straight and flush then
 		score = 8	-- straight flush
-		if hand[1].value == 13 and hand[2].value == 4 then 
+		if hand[1].value == 13 and hand[2].value == 4 then
 			score = score + (4-1)/13
 		else
 			score = score + (hand[1].value-1)/13
@@ -118,7 +118,7 @@ local function pokerScore(...)
 		score = score + (hand[1].value-1) / 13 + (hand[2].value-1) / (13*13) + (hand[3].value-1) / (13*13*13) + (hand[4].value-1) / (13*13*13*13)
 	elseif straight then
 		score = 4	-- straight
-		if hand[1].value == 13 and hand[2].value == 4 then 
+		if hand[1].value == 13 and hand[2].value == 4 then
 			score = score + (4-1)/13
 		else
 			score = score + (hand[1].value-1)/13
@@ -165,7 +165,7 @@ local PokerNN = class(Player)
 
 --[[
 what do we want to represent?
-first, our two cards ... 
+first, our two cards ...
 next, the remaining, and whether they're visible
 --]]
 function PokerNN:init()
@@ -187,9 +187,9 @@ function PlayerHuman:action(up)
 	until result and (result == 'c' or result == 'r' or result == 'f')
 	if result == 'f' then return -1  end
 	if result == 'c' then return 0 end
-	
+
 	print('raise how much?')
-	while not (raise and raise > 0) do	
+	while not (raise and raise > 0) do
 		raise = tonumber(io.read('*l'))
 	end
 	return raise
@@ -199,7 +199,7 @@ function PlayerHuman:cantDoThat()
 end
 
 local PlayerMonteCarlo = class(Player)
-function PlayerMonteCarlo:action(up) 
+function PlayerMonteCarlo:action(up)
 	local deck = PokerDeck()
 	for _,card in ipairs(self.cards) do
 		deck.cards:remove(deck.cards:find(card))
@@ -207,7 +207,7 @@ function PlayerMonteCarlo:action(up)
 	for _,card in ipairs(up) do
 		deck.cards:remove(deck.cards:find(card))
 	end
-	
+
 	local wins = 0
 	local losses = 0
 	local total = 10000
@@ -216,17 +216,17 @@ function PlayerMonteCarlo:action(up)
 	for iter=1,total do
 		assert(#deck.cards == 52 - #self.cards - #up)
 		deck:shuffle()
-		
+
 		local fakeOtherHand = table()
 		while #fakeOtherHand < 2 do
 			fakeOtherHand:insert(deck.cards:remove())
 		end
-		
+
 		while #fakeUp < 3 - #up do
 			assert(#deck.cards > 0)
 			fakeUp:insert(deck.cards:remove())
 		end
-		
+
 		local myFakeScore = pokerScore(up, fakeUp, self.cards)
 		local otherFakeScore = pokerScore(up, fakeUp, fakeOtherHand)
 		if myFakeScore > otherFakeScore then
@@ -234,7 +234,7 @@ function PlayerMonteCarlo:action(up)
 		else
 			losses = losses + 1
 		end
-		
+
 		while #fakeUp > 0 do deck.cards:insert(fakeUp:remove()) end
 		while #fakeOtherHand > 0 do deck.cards:insert(fakeOtherHand:remove()) end
 	end
@@ -259,7 +259,7 @@ function testPoker()
 	while true do
 		local deck = PokerDeck()
 		local up = table()
-		
+
 		deck:shuffle()
 		-- deal cards to players
 		for i=1,2 do
@@ -267,7 +267,7 @@ function testPoker()
 				player.cards:insert(assert(deck.cards:remove()))
 			end
 		end
-		
+
 		local playerTotals = table()	-- total (minus current round) on the table so far
 		for i=1,#players do
 			playerTotals[i] = 0
@@ -281,7 +281,7 @@ function testPoker()
 			playerBets[i] = 0
 		end
 		for flops=0,3 do
-			-- commence one round of bidding ... 
+			-- commence one round of bidding ...
 			local playerIndex	-- ... or start at the best hand
 			for i=1,#players do
 				if not playerFolds[i] then
@@ -304,7 +304,7 @@ function testPoker()
 				end
 				print('dealt: '..up:map(function(c) return tostring(c) end):concat(' '))
 				print('player '..playerIndex..'...')
-			
+
 				if not playerFolds[playerIndex] then
 					local tryAgain
 					local totalToRaise
@@ -323,7 +323,7 @@ function testPoker()
 							end
 							local upToBet = currentBet - playerBets[playerIndex]
 							totalToRaise = upToBet + raise
-							if totalToRaise > players[playerIndex].money then	-- tried to give too much 
+							if totalToRaise > players[playerIndex].money then	-- tried to give too much
 								players[playerIndex]:cantDoThat()	-- penalty for doing something stupid
 								tryAgain = true	-- then go again
 							end
@@ -340,14 +340,14 @@ function testPoker()
 				end
 				-- considering the player may have folded, count the total number of players remaining
 				-- if there's only one player left then they win
-				local playersLeft = players:filter(function(player,i) return playerFolds[i] end)
+				local playersLeft = players:filteri(function(player,i) return playerFolds[i] end)
 				if #playersLeft == 1 then break end
-				
+
 				playerIndex = playerIndex % #players + 1
 			until playerIndex == lastPlayerToRaise
-			
+
 			-- if we had a winner then break out
-			local playersLeft = players:filter(function(player,i) return playerFolds[i] end)
+			local playersLeft = players:filteri(function(player,i) return playerFolds[i] end)
 			if #playersLeft == 1 then break end
 
 			-- otherwise push all bets to totals (into the pot)
@@ -356,15 +356,15 @@ function testPoker()
 				playerBets[i] = 0
 			end
 
-			if flops < 3 then 
+			if flops < 3 then
 				-- and turn another card over
 				local card = assert(deck.cards:remove())
 				up:insert(card)
-				print()			
+				print()
 				print('revealing '..card)
 			end
 		end
-		local playersLeft = players:filter(function(player,i) return playerFolds[i] end)
+		local playersLeft = players:filteri(function(player,i) return playerFolds[i] end)
 		local winners = table()
 		if #playersLeft == 1 then
 			winners:insert(1)
@@ -392,10 +392,10 @@ function testPoker()
 
 		print('#winners',#winners)
 		print('winner indexes: ',  unpack(winners))
-		
+
 		-- now divide the money among the winners
 		local pot = playerTotals:sum()
-		while #winners > 0 do	
+		while #winners > 0 do
 			local cut = math.floor(pot / #winners)
 			local winner = players[winners:remove()]
 			assert(cut <= pot)

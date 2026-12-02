@@ -1,4 +1,4 @@
-[![Donate via Stripe](https://img.shields.io/badge/Donate-Stripe-green.svg)](https://buy.stripe.com/00gbJZ0OdcNs9zi288)<br>
+[![BuyMeACoffee](https://img.shields.io/badge/BuyMeA-Coffee-tan.svg)](https://buymeacoffee.com/thenumbernine)<br>
 
 ## [Online Demo](https://thenumbernine.github.io/glapp/?dir=/neuralnet/tests&file=cartpole.lua)
 

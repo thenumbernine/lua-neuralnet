@@ -22,7 +22,7 @@ local function ANN(...)
 	nn.net = {}
 	nn.netErr = {}
 	nn.w = {}
-	nn.dw = {}		
+	nn.dw = {}
 	for i,layer in ipairs(nn.layers) do
 		nn.x[i] = assert(layer.x)
 		nn.xErr[i] = assert(layer.xErr)
@@ -48,7 +48,7 @@ math.randomseed(1)
 local n = 3
 
 local nn = ANN(2*n, 2*n, n)
-nn.useBatch = bit.lshift(1,n)
+nn.useBatch = 1 << n
 nn.dt = .1 / nn.useBatch
 
 local hi, lo = -.9, .9
@@ -58,11 +58,11 @@ local results = table()
 for iter=1,1000000 do
 	local a = math.random(0, 0xff)
 	local b = math.random(0, 0xff)
-	local c = bit.band(a * b, 0xff)
+	local c = (a * b) & 0xff
 	for i=0,n-1 do
-		nn.input[i+1] = bit.band(1, bit.rshift(a, i)) > .5 and hi or lo
-		nn.input[i+1+n] = bit.band(1, bit.rshift(b, i)) > .5 and hi or lo
-		nn.desired[i+1] = bit.band(1, bit.rshift(c, i)) > .5 and hi or lo
+		nn.input[i+1] = (1 & (a >> i)) > .5 and hi or lo
+		nn.input[i+1+n] = (1 & (b >> i)) > .5 and hi or lo
+		nn.desired[i+1] = (1 & (c >> i)) > .5 and hi or lo
 	end
 	nn:feedForward()
 	local err = nn:calcError()
@@ -81,7 +81,7 @@ for iter=1,1000000 do
 	}()
 	-- lets just try a pred-corr solver first, they do better for nonlinear stuff anyways
 	-- wait, is pred-corr just the same as performing grdient descent for a fixed input/desired until it fully converges?
-	-- yeahhhh... pred-corr is just converging to the infinite limit of a single state configuration ... maybe it' be more successful with batch? 
+	-- yeahhhh... pred-corr is just converging to the infinite limit of a single state configuration ... maybe it' be more successful with batch?
 	-- but I think pred-corr isn't good for backprop
 	--]]
 end
